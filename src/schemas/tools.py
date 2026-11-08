@@ -1,5 +1,6 @@
 """Pydantic schemas and input models for multi-agent tools."""
 
+from typing import Optional
 from pydantic import BaseModel, Field
 
 
@@ -43,6 +44,7 @@ class CreateDraftPOInput(BaseModel):
     quantity: int = Field(..., gt=0, description="Quantity to purchase")
     vendor_id: str = Field(..., description="Vendor/Supplier identifier")
     total_cost: float = Field(..., gt=0, description="Total estimated cost")
+    idempotency_key: Optional[str] = Field(None, description="Unique client-generated token ensuring exactly-once PO creation")
 
 
 class IssuePOInput(BaseModel):

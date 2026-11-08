@@ -27,6 +27,7 @@ class CreatePurchaseOrderRequest(BaseModel):
     product_name: Optional[str] = Field(None, description="Human-readable product item name")
     vendor_name: Optional[str] = Field(None, description="Optional vendor name")
     formula_breakdown: Optional[str] = Field(None, description="Calculation formula")
+    idempotency_key: Optional[str] = Field(None, description="Unique client-provided idempotency key")
 
 
 class IssuePurchaseOrderRequest(BaseModel):
@@ -50,6 +51,7 @@ class PurchaseOrderResponse(BaseModel):
     formula_breakdown: Optional[str] = None
     audit_trail: Optional[List[str]] = None
     store_stock: Optional[int] = None
+    idempotency_key: Optional[str] = None
     created_at: str
     updated_at: str
 
@@ -266,7 +268,18 @@ def send_slack_channel_message(text: str, blocks: Optional[List[dict]] = None):
 
 def create_po_record_sync(payload: CreatePurchaseOrderRequest) -> dict:
     """Create a draft PO synchronously in ERP datastore and emit agent traceability events."""
-    # Deduplication / Idempotency: Reuse existing DRAFT PO if one is already pending for this SKU
+    # 1. Exact Idempotency Check: if client supplied idempotency_key, return exact match
+    if payload.idempotency_key:
+        for existing_po in purchase_orders_db.values():
+            if existing_po.get("idempotency_key") == payload.idempotency_key:
+                logger.info(
+                    "IDEMPOTENCY MATCH: PO '%s' already created with idempotency key '%s'. Returning existing record.",
+                    existing_po.get("po_number"),
+                    payload.idempotency_key,
+                )
+                return existing_po
+
+    # 2. Deduplication / Idempotency: Reuse existing DRAFT PO if one is already pending for this SKU
     cleaned_req_sku = payload.sku.strip().upper()
     for existing_po in purchase_orders_db.values():
         if (
@@ -298,6 +311,7 @@ def create_po_record_sync(payload: CreatePurchaseOrderRequest) -> dict:
         "total_cost": round(payload.total_cost, 2),
         "status": "DRAFT",
         "approver": None,
+        "idempotency_key": payload.idempotency_key,
         "formula_breakdown": payload.formula_breakdown or f"Calculated order of {payload.quantity} units for {product_name}",
         "audit_trail": [
             f"Draft Purchase Order {po_number} created in ERP at {now} for {payload.quantity} units of '{product_name}' (${round(payload.total_cost, 2):,.2f})."

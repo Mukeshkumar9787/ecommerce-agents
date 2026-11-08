@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     # Google Gemini Settings
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_FALLBACK_MODEL: str = "gemini-1.5-pro"
     GOOGLE_API_KEY: Optional[str] = None
 
     # OpenAI Settings (Optional fallback)

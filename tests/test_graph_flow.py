@@ -139,6 +139,7 @@ class TestGraphWorkflowAndHITL:
             quantity=175,
             vendor_id="VEND-ACME-001",
             total_cost=2187.50,
+            idempotency_key=f"idemp-{thread_id}-SKU-WIDGET-01",
         )
         mock_slack.assert_called_once()
 
@@ -301,6 +302,7 @@ class TestGraphWorkflowAndHITL:
             quantity=176,
             vendor_id="VEND-102",
             total_cost=1496.00,
+            idempotency_key=f"idemp-{thread_id}-TSHIRT-BLK-M",
         )
         mock_slack.assert_called_once()
         slack_kwargs = mock_slack.call_args[1]

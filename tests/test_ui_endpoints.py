@@ -67,6 +67,9 @@ class TestDashboardAndRealtimeUI:
 
     def test_simulation_endpoint_creates_po(self, client):
         """Simulate low stock for TSHIRT-BLK-M (stock=4, threshold=10)."""
+        purchase_orders_db.clear()
+        from src.server.erp import purchase_orders_db as server_po_db
+        server_po_db.clear()
         sim_res = client.post(
             "/api/v1/simulate-event",
             json={

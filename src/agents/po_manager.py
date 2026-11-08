@@ -40,12 +40,16 @@ def po_manager_node(
         thread_id,
     )
 
+    # Generate deterministic idempotency key for this workflow run to prevent duplicate POs
+    idempotency_key = f"idemp-{thread_id}-{sku}"
+
     # 1. Call ERP tool to create draft purchase order
     erp_response = create_draft_purchase_order(
         sku=sku,
         quantity=quantity,
         vendor_id=vendor_id,
         total_cost=total_cost,
+        idempotency_key=idempotency_key,
     )
     po_number = erp_response.get("po_number")
 

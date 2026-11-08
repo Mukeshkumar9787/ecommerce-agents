@@ -21,10 +21,11 @@ def create_draft_purchase_order(
     quantity: int,
     vendor_id: str,
     total_cost: float,
+    idempotency_key: Optional[str] = None,
     base_url: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
-    Generate a new Purchase Order in DRAFT status.
+    Generate a new Purchase Order in DRAFT status with optional idempotency key.
     If running inside the server process, writes directly to in-memory datastore.
     If in an external worker daemon (Kafka consumer, Slack listener), calls ERP REST API via HTTP.
     Falls back to in-memory if HTTP is unreachable (e.g. during standalone tests).
@@ -37,6 +38,7 @@ def create_draft_purchase_order(
                 quantity=quantity,
                 vendor_id=vendor_id,
                 total_cost=total_cost,
+                idempotency_key=idempotency_key,
             )
             res = create_po_record_sync(req)
             if res:
@@ -52,6 +54,8 @@ def create_draft_purchase_order(
         "vendor_id": vendor_id,
         "total_cost": total_cost,
     }
+    if idempotency_key:
+        payload["idempotency_key"] = idempotency_key
 
     try:
         logger.info("Submitting draft purchase order to ERP via HTTP: %s | payload=%s", url, payload)
@@ -248,10 +252,20 @@ def log_agent_activity(
 
 
 @tool("create_draft_po_tool", args_schema=CreateDraftPOInput)
-def create_draft_po_tool(sku: str, quantity: int, vendor_id: str, total_cost: float) -> dict:
+def create_draft_po_tool(
+    sku: str,
+    quantity: int,
+    vendor_id: str,
+    total_cost: float,
+    idempotency_key: Optional[str] = None,
+) -> dict:
     """Create a draft purchase order in the enterprise ERP system."""
     return create_draft_purchase_order(
-        sku=sku, quantity=quantity, vendor_id=vendor_id, total_cost=total_cost
+        sku=sku,
+        quantity=quantity,
+        vendor_id=vendor_id,
+        total_cost=total_cost,
+        idempotency_key=idempotency_key,
     )
 
 
