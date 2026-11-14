@@ -9,7 +9,7 @@ An enterprise-grade, event-driven multi-agent procurement system packaged as a *
 
 ## 🎬 System Demo Walkthrough
 
-<video src="https://github.com/user-attachments/assets/7f221b0a-080c-4bc7-9b40-4984b1932679" controls="controls" muted="muted" style="max-width: 100%; width: 100%; border-radius: 8px;">
+<video src="https://github.com/user-attachments/assets/ee9a6974-0c94-4a0e-b60c-b0a06c8a9a3c" controls="controls" muted="muted" style="max-width: 100%; width: 100%; border-radius: 8px;">
 </video>
 
 > 📹 *Watch the autonomous multi-agent procurement system in action: from stock decrement and zero-token pre-filtering to LangGraph multi-agent analysis, Slack HITL approval, and automated restock dispatch.*
